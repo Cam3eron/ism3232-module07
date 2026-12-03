@@ -205,3 +205,18 @@ def reject_request(db_file, request_id):
     )
 
     return f"Request {request_id} rejected."
+
+def all_bookings(db_file):
+    """Return all bookings from the database."""
+    return query_all(
+        db_file,
+        "SELECT * FROM bookings ORDER BY booking_id"
+    )
+
+
+def all_classes(db_file):
+    """Return all classes from the database."""
+    return query_all(
+        db_file,
+        "SELECT * FROM classes ORDER BY class_id"
+    )
