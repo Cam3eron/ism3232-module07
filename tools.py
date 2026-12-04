@@ -15,12 +15,10 @@ class NorthlineFitnessTool:
                     "description": "Find classes scheduled on a specific day.",
                     "parameters": {
                         "type": "object",
-                        "properties": {
-                            "day": {"type": "string"}
-                        },
-                        "required": ["day"]
-                    }
-                }
+                        "properties": {"day": {"type": "string"}},
+                        "required": ["day"],
+                    },
+                },
             },
             {
                 "type": "function",
@@ -29,12 +27,10 @@ class NorthlineFitnessTool:
                     "description": "Look up a customer booking.",
                     "parameters": {
                         "type": "object",
-                        "properties": {
-                            "booking_id": {"type": "string"}
-                        },
-                        "required": ["booking_id"]
-                    }
-                }
+                        "properties": {"booking_id": {"type": "string"}},
+                        "required": ["booking_id"],
+                    },
+                },
             },
             {
                 "type": "function",
@@ -45,11 +41,11 @@ class NorthlineFitnessTool:
                         "type": "object",
                         "properties": {
                             "booking_id": {"type": "string"},
-                            "new_class_id": {"type": "string"}
+                            "new_class_id": {"type": "string"},
                         },
-                        "required": ["booking_id", "new_class_id"]
-                    }
-                }
+                        "required": ["booking_id", "new_class_id"],
+                    },
+                },
             },
             {
                 "type": "function",
@@ -58,13 +54,11 @@ class NorthlineFitnessTool:
                     "description": "Check a booking change request.",
                     "parameters": {
                         "type": "object",
-                        "properties": {
-                            "request_id": {"type": "string"}
-                        },
-                        "required": ["request_id"]
-                    }
-                }
-            }
+                        "properties": {"request_id": {"type": "string"}},
+                        "required": ["request_id"],
+                    },
+                },
+            },
         ]
 
     def clean(self, arguments, key):
@@ -85,9 +79,8 @@ class NorthlineFitnessTool:
         wanted = self.words(text)
 
         for message in history:
-            if (
-                message.get("role") == "user"
-                and wanted in self.words(message.get("content", ""))
+            if message.get("role") == "user" and wanted in self.words(
+                message.get("content", "")
             ):
                 return True
 
@@ -122,10 +115,7 @@ class NorthlineFitnessTool:
 
             if self.words(booking_id) in self.words(text):
                 if not self.customer_said(history, booking_id):
-                    return (
-                        f"The customer has not given that booking ID: "
-                        f"{booking_id}."
-                    )
+                    return f"The customer has not given that booking ID: {booking_id}."
 
                 return booking
 
@@ -158,10 +148,7 @@ class NorthlineFitnessTool:
             return "I couldn't find that booking ID."
 
         if not self.customer_said(history, booking_id):
-            return (
-                f"The customer has not given that booking ID: "
-                f"{booking_id}."
-            )
+            return f"The customer has not given that booking ID: {booking_id}."
 
         new_class_id = None
 
@@ -176,10 +163,7 @@ class NorthlineFitnessTool:
             return "I couldn't find that class ID."
 
         if not self.customer_said(history, new_class_id):
-            return (
-                f"The customer has not given that class ID: "
-                f"{new_class_id}."
-            )
+            return f"The customer has not given that class ID: {new_class_id}."
 
         booking = database.find_booking(self.db_file, booking_id)
 
@@ -189,11 +173,7 @@ class NorthlineFitnessTool:
         if booking["class_id"] == new_class_id:
             return "Your booking is already in that class."
 
-        request_id = database.add_change_request(
-            self.db_file,
-            booking_id,
-            new_class_id
-        )
+        request_id = database.add_change_request(self.db_file, booking_id, new_class_id)
 
         return (
             f"Your request to move booking {booking_id} to class "
@@ -212,16 +192,14 @@ class NorthlineFitnessTool:
             return "Please provide a request number."
 
         for request in database.query_all(
-            self.db_file,
-            "SELECT * FROM change_requests ORDER BY request_id"
+            self.db_file, "SELECT * FROM change_requests ORDER BY request_id"
         ):
             request_id = str(request["request_id"])
 
             if self.words(request_id) in self.words(request_text):
                 if not self.customer_said(history, request_id):
                     return (
-                        f"The customer has not given that request number: "
-                        f"{request_id}."
+                        f"The customer has not given that request number: {request_id}."
                     )
 
                 return request
@@ -235,15 +213,11 @@ class NorthlineFitnessTool:
 
         tools = {
             "classes_on": lambda: self.classes_on(arguments),
-            "look_up_booking": lambda: self.look_up_booking(
-                arguments, history
-            ),
+            "look_up_booking": lambda: self.look_up_booking(arguments, history),
             "request_booking_move": lambda: self.request_booking_move(
                 arguments, history
             ),
-            "check_request": lambda: self.check_request(
-                arguments, history
-            )
+            "check_request": lambda: self.check_request(arguments, history),
         }
 
         if tool_name not in tools:

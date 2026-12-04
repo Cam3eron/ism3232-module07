@@ -15,11 +15,7 @@ def decide(self, instructions, history, tools):
             messages.append(message)
 
     try:
-        response = chat(
-            model=self.model_name,
-            messages=messages,
-            tools=tools
-        )
+        response = chat(model=self.model_name, messages=messages, tools=tools)
     except ConnectionError:
         return None
     except ResponseError:
@@ -27,9 +23,6 @@ def decide(self, instructions, history, tools):
 
     if response.message.tool_calls:
         call = response.message.tool_calls[0]
-        return {
-            "tool": call.function.name,
-            "arguments": call.function.arguments
-        }
+        return {"tool": call.function.name, "arguments": call.function.arguments}
 
     return {"text": response.message.content}

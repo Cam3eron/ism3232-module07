@@ -36,10 +36,7 @@ def test_find_booking_needs_the_exact_id(tmp_path):
 def test_sql_text_in_a_booking_id_is_just_text(tmp_path):
     db_file = make_db(tmp_path)
 
-    booking = database.find_booking(
-        db_file,
-        "' OR 1=1 --"
-    )
+    booking = database.find_booking(db_file, "' OR 1=1 --")
 
     assert booking is None
 
@@ -47,11 +44,7 @@ def test_sql_text_in_a_booking_id_is_just_text(tmp_path):
 def test_change_requests_get_numbers_and_wait(tmp_path):
     db_file = make_db(tmp_path)
 
-    request_number = database.add_change_request(
-        db_file,
-        "K500",
-        "C12"
-    )
+    request_number = database.add_change_request(db_file, "K500", "C12")
 
     request = database.find_request(db_file, request_number)
 

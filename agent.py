@@ -14,15 +14,10 @@ class SupportChatbot:
 
     def respond(self, user_message):
         """Respond to a customer message using the selected model."""
-        self.history.append({
-            "role": "user",
-            "content": user_message
-        })
+        self.history.append({"role": "user", "content": user_message})
 
         decision = self.model.decide(
-            self.instructions,
-            self.history,
-            self.tools.tool_list
+            self.instructions, self.history, self.tools.tool_list
         )
 
         if decision is None:
@@ -36,24 +31,16 @@ class SupportChatbot:
 
         elif "tool" in decision:
             result = self.tools.run(
-                decision["tool"],
-                decision["arguments"],
-                self.history
+                decision["tool"], decision["arguments"], self.history
             )
 
             reply = str(result)
 
-            self.history.append({
-                "role": "tool",
-                "content": reply
-            })
+            self.history.append({"role": "tool", "content": reply})
 
         else:
             reply = "I'm not sure how to help with that."
 
-        self.history.append({
-            "role": "assistant",
-            "content": reply
-        })
+        self.history.append({"role": "assistant", "content": reply})
 
         return reply

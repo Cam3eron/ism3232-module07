@@ -18,10 +18,7 @@ def make_bot(tmp_path, model):
     database.create_tables(db_file)
 
     return SupportChatbot(
-        "Sunny",
-        "Be friendly and helpful.",
-        NorthlineFitnessTool(db_file),
-        model
+        "Sunny", "Be friendly and helpful.", NorthlineFitnessTool(db_file), model
     )
 
 
@@ -48,12 +45,9 @@ def test_agent_handles_unavailable_model(tmp_path):
 
 def test_model_chosen_lookup_answers_from_database(tmp_path):
     """The model should look up a real booking using the database."""
-    model = FakeModel([
-        {
-            "tool": "look_up_booking",
-            "arguments": {"booking_id": "K501"}
-        }
-    ])
+    model = FakeModel(
+        [{"tool": "look_up_booking", "arguments": {"booking_id": "K501"}}]
+    )
 
     bot = make_bot(tmp_path, model)
 
@@ -66,15 +60,14 @@ def test_model_chosen_lookup_answers_from_database(tmp_path):
 
 def test_made_up_class_never_creates_change_request(tmp_path):
     """A made-up destination class must not create a change request."""
-    model = FakeModel([
-        {
-            "tool": "request_booking_move",
-            "arguments": {
-                "booking_id": "K500",
-                "new_class_id": "C99"
+    model = FakeModel(
+        [
+            {
+                "tool": "request_booking_move",
+                "arguments": {"booking_id": "K500", "new_class_id": "C99"},
             }
-        }
-    ])
+        ]
+    )
 
     bot = make_bot(tmp_path, model)
 

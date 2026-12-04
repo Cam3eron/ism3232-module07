@@ -40,21 +40,16 @@ def create_tables(db_file):
     conn.commit()
     conn.close()
 
+
 def find_class(db_file, class_id):
     """Find one class by its class ID."""
-    return query_one(
-        db_file,
-        "SELECT * FROM classes WHERE class_id = ?",
-        (class_id,)
-    )
+    return query_one(db_file, "SELECT * FROM classes WHERE class_id = ?", (class_id,))
 
 
 def find_booking(db_file, booking_id):
     """Find one booking by its booking ID."""
     return query_one(
-        db_file,
-        "SELECT * FROM bookings WHERE booking_id = ?",
-        (booking_id,)
+        db_file, "SELECT * FROM bookings WHERE booking_id = ?", (booking_id,)
     )
 
 
@@ -67,8 +62,9 @@ def classes_on(db_file, day):
         WHERE LOWER(day) = LOWER(?)
         ORDER BY time
         """,
-        (day,)
+        (day,),
     )
+
 
 def add_change_request(db_file, booking_id, new_class_id):
     """File a class change request for staff approval."""
@@ -78,16 +74,14 @@ def add_change_request(db_file, booking_id, new_class_id):
         INSERT INTO change_requests (booking_id, new_class_id)
         VALUES (?, ?)
         """,
-        (booking_id, new_class_id)
+        (booking_id, new_class_id),
     )
 
 
 def find_request(db_file, request_id):
     """Find one change request by its ID."""
     return query_one(
-        db_file,
-        "SELECT * FROM change_requests WHERE request_id = ?",
-        (request_id,)
+        db_file, "SELECT * FROM change_requests WHERE request_id = ?", (request_id,)
     )
 
 
@@ -99,7 +93,7 @@ def waiting_requests(db_file):
         SELECT * FROM change_requests
         WHERE status = 'pending'
         ORDER BY request_id
-        """
+        """,
     )
 
 
@@ -116,7 +110,7 @@ def approve_request(db_file, request_id):
                 FROM change_requests
                 WHERE request_id = ?
                 """,
-                (request_id,)
+                (request_id,),
             ).fetchone()
 
             if request is None:
@@ -131,7 +125,7 @@ def approve_request(db_file, request_id):
                 FROM bookings
                 WHERE booking_id = ?
                 """,
-                (request["booking_id"],)
+                (request["booking_id"],),
             ).fetchone()
 
             if booking is None or booking["status"] != "booked":
@@ -141,8 +135,7 @@ def approve_request(db_file, request_id):
             new_class_id = request["new_class_id"]
 
             new_class = conn.execute(
-                "SELECT spots_left FROM classes WHERE class_id = ?",
-                (new_class_id,)
+                "SELECT spots_left FROM classes WHERE class_id = ?", (new_class_id,)
             ).fetchone()
 
             if new_class is None:
@@ -156,17 +149,17 @@ def approve_request(db_file, request_id):
 
             conn.execute(
                 "UPDATE bookings SET class_id = ? WHERE booking_id = ?",
-                (new_class_id, request["booking_id"])
+                (new_class_id, request["booking_id"]),
             )
 
             conn.execute(
                 "UPDATE classes SET spots_left = spots_left + 1 WHERE class_id = ?",
-                (old_class_id,)
+                (old_class_id,),
             )
 
             conn.execute(
                 "UPDATE classes SET spots_left = spots_left - 1 WHERE class_id = ?",
-                (new_class_id,)
+                (new_class_id,),
             )
 
             conn.execute(
@@ -175,7 +168,7 @@ def approve_request(db_file, request_id):
                 SET status = 'approved'
                 WHERE request_id = ?
                 """,
-                (request_id,)
+                (request_id,),
             )
 
         return f"Request {request_id} approved."
@@ -201,22 +194,17 @@ def reject_request(db_file, request_id):
         SET status = 'rejected'
         WHERE request_id = ?
         """,
-        (request_id,)
+        (request_id,),
     )
 
     return f"Request {request_id} rejected."
 
+
 def all_bookings(db_file):
     """Return all bookings from the database."""
-    return query_all(
-        db_file,
-        "SELECT * FROM bookings ORDER BY booking_id"
-    )
+    return query_all(db_file, "SELECT * FROM bookings ORDER BY booking_id")
 
 
 def all_classes(db_file):
     """Return all classes from the database."""
-    return query_all(
-        db_file,
-        "SELECT * FROM classes ORDER BY class_id"
-    )
+    return query_all(db_file, "SELECT * FROM classes ORDER BY class_id")

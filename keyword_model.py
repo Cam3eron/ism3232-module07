@@ -21,34 +21,29 @@ class KeywordModel:
         if "booking" in text or "reservation" in text:
             return {
                 "tool": "look_up_booking",
-                "arguments": {"booking_id": last["content"]}
+                "arguments": {"booking_id": last["content"]},
             }
 
         if "class" in text or "schedule" in text:
-            return {
-                "tool": "classes_on",
-                "arguments": {"day": last["content"]}
-            }
+            return {"tool": "classes_on", "arguments": {"day": last["content"]}}
 
         if "move" in text or "switch" in text:
             return {
                 "tool": "request_booking_move",
                 "arguments": {
                     "booking_id": last["content"],
-                    "new_class_id": last["content"]
-                }
+                    "new_class_id": last["content"],
+                },
             }
 
         if "request" in text or "approval" in text:
             return {
                 "tool": "check_request",
-                "arguments": {"request_id": last["content"]}
+                "arguments": {"request_id": last["content"]},
             }
 
         if "hello" in text or "hi" in text:
-            return {
-                "text": "Hello! Welcome to Northline Fitness. How can I help?"
-            }
+            return {"text": "Hello! Welcome to Northline Fitness. How can I help?"}
 
         return {
             "text": (
