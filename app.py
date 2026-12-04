@@ -5,12 +5,15 @@ import streamlit as st
 
 from agent import SupportChatbot
 from database import (
+    all_bookings,
+    all_classes,
     approve_request,
     create_tables,
     reject_request,
     status_report,
     waiting_requests,
 )
+
 from fallback_model import FallbackModel
 from keyword_model import KeywordModel
 from ollama_model import OllamaModel
@@ -84,54 +87,54 @@ with chat_tab:
 
         st.rerun()
 
-
 with staff_tab:
-    st.header("Staff Dashboard")
+    if "notice" in st.session_state:
+        st.success(st.session_state.notice)
+        del st.session_state.notice
 
-    st.subheader("Booking Change Request Report")
+    st.subheader("Waiting for Approval")
 
-    report = status_report(DB_FILE)
+    waiting = waiting_requests(DB_FILE)
 
-    if report:
-        st.dataframe(report, use_container_width=True)
-    else:
-        st.info("No booking change requests found.")
+    if waiting == []:
+        st.write("Nothing is waiting.")
 
-    st.divider()
+    for request in waiting:
+        number = request["number"]
 
-    st.subheader("Pending Booking Change Requests")
+        text_col, approve_col, reject_col = st.columns([4, 1, 1])
 
-    requests = waiting_requests(DB_FILE)
+        text_col.text(
+            f"Request {number}: Booking {request['booking_id']} "
+            f"to class {request['new_class_id']}"
+        )
 
-    if requests:
-        for request in requests:
-            request_id = request["request_id"]
+        if approve_col.button("Approve", key=f"approve{number}"):
+            st.session_state.notice = approve_request(DB_FILE, number)
+            st.rerun()
 
-            st.write(f"Request #{request_id}")
-            st.write(f"Booking ID: {request['booking_id']}")
-            st.write(f"Requested Class: {request['new_class_id']}")
+        if reject_col.button("Reject", key=f"reject{number}"):
+            st.session_state.notice = reject_request(DB_FILE, number)
+            st.rerun()
 
-            col1, col2 = st.columns(2)
+            st.subheader("Bookings")
 
-            with col1:
-                if st.button(
-                    "Approve",
-                    key=f"approve_{request_id}",
-                ):
-                    approve_request(DB_FILE, request_id)
-                    st.success("Booking change approved.")
-                    st.rerun()
+    st.dataframe(all_bookings(DB_FILE), use_container_width=True)
 
-            with col2:
-                if st.button(
-                    "Reject",
-                    key=f"reject_{request_id}",
-                ):
-                    reject_request(DB_FILE, request_id)
-                    st.success("Booking change rejected.")
-                    st.rerun()
+    st.subheader("Booking Requests by Status")
 
-            st.divider()
+    st.dataframe(status_report(DB_FILE), use_container_width=True)
 
-    else:
-        st.info("There are no pending booking change requests.")
+    st.subheader("Class Options")
+
+    with st.form("update_class"):
+        class_id = st.selectbox(
+            "Choose a fitness class",
+            [item["class_id"] for item in all_classes(DB_FILE)],
+        )
+
+        if st.form_submit_button("Save"):
+            st.session_state.notice = (
+                f"Selected class {class_id}."
+            )
+            st.rerun()
