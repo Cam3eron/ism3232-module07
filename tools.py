@@ -1,7 +1,7 @@
 import database
 
 
-class NorthlineFitnessTool:
+class NorthlineFitnessTools:
     """Tools for Northline Fitness Studio."""
 
     def __init__(self, db_file):

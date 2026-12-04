@@ -4,25 +4,30 @@ from ollama import ResponseError
 MAX_MESSAGES = 20
 
 
-def decide(self, instructions, history, tools):
-    """Send the conversation and tools. Return a reply or tool request."""
-    messages = [{"role": "system", "content": instructions}]
+class OllamaModel:
+    """Connect to the local Ollama model."""
 
-    for message in history[-MAX_MESSAGES:]:
-        if message["role"] == "tool":
-            messages = messages + self.tool_messages(message)
-        else:
-            messages.append(message)
+    def __init__(self, model_name):
+        self.model_name = model_name
 
-    try:
-        response = chat(model=self.model_name, messages=messages, tools=tools)
-    except ConnectionError:
-        return None
-    except ResponseError:
-        return None
+    def decide(self, instructions, history, tools):
+        """Send the conversation and tools. Return a reply or tool request."""
+        messages = [{"role": "system", "content": instructions}]
 
-    if response.message.tool_calls:
-        call = response.message.tool_calls[0]
-        return {"tool": call.function.name, "arguments": call.function.arguments}
+        for message in history[-MAX_MESSAGES:]:
+            if message["role"] == "tool":
+                messages = messages + self.tool_messages(message)
+            else:
+                messages.append(message)
 
-    return {"text": response.message.content}
+        try:
+            response = chat(
+                model=self.model_name,
+                messages=messages,
+                tools=tools,
+            )
+            return response
+
+        except ResponseError as error:
+            print(error)
+            return None
