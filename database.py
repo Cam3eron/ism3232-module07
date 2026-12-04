@@ -208,3 +208,13 @@ def all_bookings(db_file):
 def all_classes(db_file):
     """Return all classes from the database."""
     return query_all(db_file, "SELECT * FROM classes ORDER BY class_id")
+
+def status_report(db_file):
+    """Return how many booking change requests have each status."""
+    sql = (
+        "SELECT status, COUNT(*) AS requests "
+        "FROM change_requests "
+        "GROUP BY status "
+        "ORDER BY status"
+    )
+    return query_all(db_file, sql)

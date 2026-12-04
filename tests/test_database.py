@@ -93,3 +93,47 @@ def test_reject_changes_nothing_and_cannot_be_approved_later(tmp_path):
 
     assert database.approve_request(db_file, 1) == "Request 1 is already rejected."
     assert database.waiting_requests(db_file) == []
+
+def test_status_report_counts_requests(tmp_path):
+    db_file = make_db(tmp_path)
+
+    database.add_change_request(db_file, "K500", "C11")
+    database.add_change_request(db_file, "K501", "C12")
+
+    report = database.status_report(db_file)
+
+    assert report == [
+        {"status": "pending", "requests": 2},
+    ]
+
+def test_approve_request_changes_booking(tmp_path):
+    db_file = make_db(tmp_path)
+
+    request_number = database.add_change_request(
+        db_file, "K500", "C11"
+    )
+
+    database.approve_request(db_file, request_number)
+
+    booking = database.find_booking(db_file, "K500")
+
+    assert booking["class_id"] == "C11"
+
+    request = database.find_request(db_file, request_number)
+    assert request["status"] == "approved"
+
+
+def test_approve_request_leaves_other_bookings_alone(tmp_path):
+    db_file = make_db(tmp_path)
+
+    other_booking_before = database.find_booking(db_file, "K501")
+
+    request_number = database.add_change_request(
+        db_file, "K500", "C11"
+    )
+
+    database.approve_request(db_file, request_number)
+
+    other_booking_after = database.find_booking(db_file, "K501")
+
+    assert other_booking_after == other_booking_before
