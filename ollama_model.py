@@ -31,3 +31,19 @@ class OllamaModel:
         except ResponseError as error:
             print(error)
             return None
+
+    def reply(self, instructions, history):
+        """Send a simple conversation to Ollama and return its text response."""
+        messages = [{"role": "system", "content": instructions}]
+        messages.extend(history[-MAX_MESSAGES:])
+
+        try:
+            response = chat(
+                model=self.model_name,
+                messages=messages,
+            )
+            return response["message"]["content"]
+
+        except ResponseError as error:
+            print(error)
+            return None

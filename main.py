@@ -12,7 +12,7 @@ from database import (
 )
 from ollama_model import OllamaModel
 from settings import DB_FILE, INSTRUCTIONS, MODEL_NAME
-from tools import NorthlineFitnessTools
+from tools import NorthlineFitnessTool
 
 
 create_tables(DB_FILE)
@@ -20,7 +20,7 @@ create_tables(DB_FILE)
 bot = SupportChatbot(
     "Sunny",
     INSTRUCTIONS,
-    NorthlineFitnessTools(DB_FILE),
+    NorthlineFitnessTool(DB_FILE),
     OllamaModel(MODEL_NAME)
 )
 
