@@ -12,13 +12,16 @@ from database import (
 )
 from ollama_model import OllamaModel
 from settings import DB_FILE, INSTRUCTIONS, MODEL_NAME
-from tools import NorthlineFitnessTool
+from tools import NorthlineFitnessTools
 
 
 create_tables(DB_FILE)
 
 bot = SupportChatbot(
-    "Sunny", INSTRUCTIONS, NorthlineFitnessTool(DB_FILE), OllamaModel(MODEL_NAME)
+    "Sunny",
+    INSTRUCTIONS,
+    NorthlineFitnessTools(DB_FILE),
+    OllamaModel(MODEL_NAME)
 )
 
 print("Welcome to Northline Fitness Studio!")
@@ -39,7 +42,10 @@ for request in waiting_requests(DB_FILE):
     booking_id = request["booking_id"]
     new_class_id = request["new_class_id"]
 
-    print(f"Request {request_id}: Booking {booking_id} to class {new_class_id}")
+    print(
+        f"Request {request_id}: "
+        f"Booking {booking_id} to class {new_class_id}"
+    )
 
     answer = input("Approve? yes or no: ").lower()
 
@@ -61,12 +67,15 @@ for fitness_class in all_classes(DB_FILE):
         fitness_class["day"],
         fitness_class["time"],
         "Spots left:",
-        fitness_class["spots_left"],
+        fitness_class["spots_left"]
     )
 
 print("\nCurrent Bookings")
 
 for booking in all_bookings(DB_FILE):
     print(
-        booking["booking_id"], booking["member"], booking["class_id"], booking["status"]
+        booking["booking_id"],
+        booking["member"],
+        booking["class_id"],
+        booking["status"]
     )
