@@ -10,7 +10,7 @@ from database import (
     reject_request,
     waiting_requests,
 )
-from ollama_model import OllamaModel
+from keyword_model import KeywordModel
 from settings import DB_FILE, INSTRUCTIONS, MODEL_NAME
 from tools import NorthlineFitnessTool
 
@@ -21,7 +21,7 @@ bot = SupportChatbot(
     "Sunny",
     INSTRUCTIONS,
     NorthlineFitnessTool(DB_FILE),
-    OllamaModel(MODEL_NAME)
+    KeywordModel()
 )
 
 print("Welcome to Northline Fitness Studio!")
